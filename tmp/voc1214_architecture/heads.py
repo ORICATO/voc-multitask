@@ -1,0 +1,53 @@
+from canvasx import *
+def heads(p):
+    p.start(2,'02_共享骨干与分类分割','共享骨干、分类头与分割头','C2–C5 表示骨干原始输出，F2–F5 表示四级输出分别经过 LayerNorm2d 后的特征。','特征尺寸   /   高 × 宽 × 通道')
+    p.panel(48,142,1824,207,TEAL,'ConvNeXt V2-Base 残差块','C2 至 C5 分别重复 3、3、27、3 次')
+    p.txt(73,228,'输入',21,TEAL[0],1)
+    p.dot(143,227,4,TEAL[0])
+    p.right(121,227,183,TEAL[0])
+    chain=[(184,250,'7 × 7 逐通道卷积'),(476,187,'LayerNorm'),(705,229,'线性层  C → 4C'),(976,137,'GELU'),(1155,242,'全局响应归一化 GRN'),(1439,217,'线性层  4C → C')]
+    for j,(x,w,label) in enumerate(chain):
+        p.box(x,204,w,47,label,TEAL,fs=20,r=8)
+        if j:p.right(chain[j-1][0]+chain[j-1][1],227,x-1,TEAL[0])
+    p.right(1656,227,1713,TEAL[0])
+    p.dot(1733,227,19,TEAL[0]);p.txt(1733,225,'+',28,BG,1,'c')
+    p.right(1752,227,1790,TEAL[0]);p.txt(1802,227,'输出',21,TEAL[0],1)
+    p.arr([(143,227),(143,281),(1733,281),(1733,247)],TEAL[0])
+    p.rect(866,261,159,40,BG)
+    p.center(866,281,159,'残差连接',19,TEAL[0],1)
+    p.center(68,320,1784,'入口用 4 × 4、步长 4 的卷积和归一化。阶段之间先归一化，再用 2 × 2、步长 2 的卷积将分辨率减半、通道数加倍。',20,BODY)
+    # Classification, two independent paths
+    p.panel(48,374,813,625,BLUE,'分类头   /   Presence','842,536 参数')
+    for x,w,txt in [(68,289,'F5   ·   整图'),(386,205,'F4   ·   局部'),(626,215,'F5   ·   局部')]:
+        p.box(x,451,w,48,txt,BLUE,fs=21)
+        p.down(x+w/2,499,524,BLUE[0])
+    p.box(68,525,289,95,['掩膜加权平均池化','18 × 18 × 1024 → 1024'],BLUE,True,fs=21,sub=19)
+    p.box(386,525,205,95,['1 × 1 投影','36 × 36 × 128'],BLUE,True,fs=20)
+    p.box(626,525,215,95,['投影后上采样 2 倍','36 × 36 × 192'],BLUE,True,fs=20)
+    p.down(212,620,649,BLUE[0])
+    p.box(68,650,289,102,['LayerNorm','Dropout 0.18','全连接 1024 → 20'],BLUE,True,space=26)
+    p.down(212,752,785,BLUE[0])
+    p.box(68,786,289,78,['整图响应 G','Sigmoid → 20 维'],BLUE,fs=21)
+    for x in (488,734):p.down(x,620,649,BLUE[0])
+    p.box(386,650,455,102,['按通道拼接  →  36 × 36 × 320','3 × 3 卷积 → 192，Dropout 0.08','1 × 1 卷积 → 36 × 36 × 20'],BLUE,True,fs=21,space=27)
+    p.down(613,752,785,BLUE[0])
+    p.box(386,786,455,78,['局部响应 L','LogSumExp 减去有效位置数的对数 → Sigmoid'],BLUE,fs=21)
+    for x in (212,613):p.down(x,864,894,BLUE[0])
+    p.box(68,895,773,81,['两路独立监督，推理时保留两组分数','训练取两路 BCE 均值，屏蔽困难标签。推理还要结合检测和分割证据。'],BLUE,True,fs=21,sub=19)
+    # Semantic decoder, left high-resolution skip.
+    p.panel(889,374,983,625,GREEN,'语义分割头   /   Semantics','799,338 参数')
+    for i,(tag,z,side,ch) in enumerate(zip(['F2','F3','F4','F5'],[48,96,160,192],[144,72,36,18],[128,256,512,1024])):
+        x=910+240*i
+        p.box(x,451,222,77,[f'{tag}   ·   {side} × {side}',f'1 × 1    {ch} → {z}'],GREEN,fs=20,sub=19)
+        p.down(x+111,528,552,GREEN[0])
+    p.box(910,553,222,168,['高分辨率跳接','保持步长 4','144 × 144 × 48'],GREEN,True,fs=21,space=33)
+    p.box(1150,553,702,72,['对齐到 72 × 72，按通道拼接','96 + 160 + 192 = 448 通道'],GREEN,True,fs=21)
+    p.down(1501,625,648,GREEN[0])
+    p.box(1150,649,702,72,['上下文融合   /   1 × 1 → 192，3 × 3 → 160','72 × 72 × 160'],GREEN,True,fs=21)
+    p.down(1021,721,752,GREEN[0]);p.down(1310,721,752,GREEN[0]);p.down(1707,721,752,GREEN[0],True)
+    p.box(910,753,626,103,['上采样 2 倍与 F2 细节拼接','48 + 160 = 208 通道','1 × 1 → 112，3 × 3 → 96，Dropout 0.08'],GREEN,True,fs=21,space=27)
+    p.box(1560,753,292,103,['粗分割辅助头','Dropout 0.10','1 × 1 卷积 → 21'],GREEN,True,space=27,dash=True)
+    p.down(1223,856,883,GREEN[0]);p.down(1707,856,883,GREEN[0],True)
+    p.box(910,884,626,92,['1 × 1 分类卷积   →   144 × 144 × 21','插值、去填充、恢复原图，再进入融合模块'],GREEN,fs=21)
+    p.box(1560,884,292,92,['72 × 72 × 21','仅作训练监督'],GREEN,True,dash=True,fs=21)
+    p.end('图中 C 为当前阶段的通道数。主分割输出与辅助输出都包含背景和 20 个前景类别。','backbone.py    /    network.py    /    infer.py')

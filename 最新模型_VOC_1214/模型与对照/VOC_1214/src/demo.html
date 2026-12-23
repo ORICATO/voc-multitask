@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三任务图像分析 · ConvNeXt V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172c35;font:14px/1.6 "Microsoft YaHei UI",sans-serif}header{background:#fff;border-bottom:1px solid #dfe5e7}
+main,.bar{width:min(1360px,94%);margin:auto}.bar,.line,.tabs,.status,.actions,.row{display:flex;align-items:center;gap:12px}.bar{height:74px}
+.bar strong{font-size:19px;letter-spacing:1px}.sp{flex:1}.faint,small{color:#65747f;font-size:13px}.mono{font:13px/1.55 Consolas,monospace}.status{gap:7px}.status i{width:8px;height:8px;background:#159179;border-radius:10px}
+h1{font-size:25px;margin:0}h2{font-size:16px;margin:0}button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+button{border:1px solid #ced8dd;background:white;padding:8px 16px;border-radius:8px;white-space:nowrap}button:hover{background:#e8f4f3}button.primary{background:#006b61;border-color:#006b61;color:white;font-weight:600}button.primary:hover{background:#00534b}button:disabled,button:disabled:hover{opacity:.55;cursor:default}
+.top{margin:25px 0 18px;flex-wrap:wrap}.actions{gap:9px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:18px}.panel{background:#fff;border:1px solid #dce4e6;border-radius:14px;overflow:hidden}.tabs{gap:6px;padding:13px 15px;flex-wrap:wrap}
+.tabs button{font-size:13px;padding:6px 13px;border:0;color:#51616d}.tabs .active{color:#00685f;background:#e1f4ef;font-weight:600}
+#frame{height:clamp(355px,55vh,710px);background:#15242e;position:relative;display:grid;place-items:center;overflow:hidden}
+canvas{display:block;position:absolute}.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#d4e4eb;font-size:16px;text-align:center;padding:25px}.empty small{color:#afc0c6}
+[hidden]{display:none!important}.foot{padding:15px 19px;font-size:13px;flex-wrap:wrap}#name{max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside>section{padding:18px 20px}aside>section+section{border-top:1px solid #e6ebec}.number{font:600 16px Consolas;color:#006b61}.rule{margin-top:5px}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#006b61}
+.row{margin-top:13px;gap:8px}.pct{font:14px Consolas}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px #0001}.key{display:inline-flex;align-items:center;gap:7px;margin:9px 14px 0 0;font-size:13px}
+.track{height:4px;background:#edf2f2;border-radius:4px;margin-top:5px;overflow:hidden}.track div{height:100%;background:#128775}
+#classes{max-height:215px;overflow-y:auto}#samples{margin:18px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#samples button{display:flex;align-items:center;gap:9px;padding:4px 11px 4px 5px}#samples img{width:47px;height:35px;object-fit:cover;border-radius:5px}.info{margin:18px 0 28px;color:#667881;font-size:13px}
+#download a{color:#007361;margin-right:15px}#error{background:#fff0dd;padding:12px 16px;margin-bottom:12px;border-radius:8px;color:#7f3b00}
+@media(max-width:870px){.layout{grid-template-columns:1fr}.bar .mono{display:none}.bar{height:60px}.bar strong{font-size:16px}.top{margin:14px 0}h1{font-size:20px}.actions{width:100%}.tabs{gap:2px}.tabs button{padding:6px 9px}#frame{height:44vh}#samples button{font-size:12px}.top .sp{display:none}}
+</style></head>
+<body><header><div class="bar"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006b61"/><path d="M8 14V8h6m8 0h6v6m0 8v6h-6m-8 0H8v-6" stroke="white" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="18" r="5" fill="#a2ead1"/></svg><strong>多任务视觉分析</strong><span class="sp"></span><span class="mono">ConvNeXt V2-Base</span><span class="status"><i></i><span id="device">加载中</span></span></div></header>
+<main><div class="line top"><h1>图像分析</h1><span class="sp"></span><div class="actions">
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<button id="pick">选择图片</button><button id="run" class="primary" disabled>运行分析</button></div></div>
+<div id="error" hidden></div>
+<div class="layout"><div class="panel">
+<div class="tabs" id="modes"><button class="active">综合</button><button>原图</button><button>目标检测</button><button>语义分割</button><span class="sp"></span><span id="size" class="mono"></span></div>
+<div id="frame"><div class="empty" id="empty"><svg width="58" height="58" viewBox="0 0 48 48" stroke="#90d5c6" stroke-width="1.8" fill="none"><rect x="5" y="7" width="38" height="34" rx="6"/><path d="M6 34L17 22 26 31 32 25 43 36"/><circle cx="30" cy="16" r="4"/></svg><strong>选择图片或拖放至此</strong><small>支持 JPG、PNG、WebP 和 BMP，大小不超过 16 MB</small></div><canvas id="view" hidden></canvas></div>
+<div class="line foot"><span id="name">等待图片</span><span class="sp"></span><span class="faint" id="timing"></span></div></div>
+<aside class="panel"><section><div class="line"><h2>图像分类</h2><span class="sp"></span><span class="number" id="count">—</span></div><div class="faint rule" id="rule"></div><div id="classes"><p class="faint">运行分析后显示图中出现的类别。</p></div></section>
+<section><div class="line"><h2>检测框</h2><span class="sp"></span><span id="nbox" class="number">—</span></div>
+<div class="line rule"><label for="th" class="faint">显示阈值</label><span class="sp"></span><span class="mono" id="tv">0.50</span></div><input id="th" type="range" min="0" max="100" value="50"></section>
+<section><div class="line"><h2>分割图例</h2><span class="sp"></span><span id="mcount" class="number">—</span></div>
+<div id="legend"><p class="faint">背景保持透明。</p></div>
+<div class="line rule"><label for="alpha" class="faint">掩膜不透明度</label><span class="sp"></span><span class="mono" id="av">45%</span></div><input id="alpha" type="range" min="0" max="100" value="45"></section>
+<section id="download" hidden><a id="dj" download="prediction.json">下载分类与框</a><a id="dm" download="mask.png">下载索引掩膜</a></section></aside>
+</div><div id="samples" hidden><strong>验证样例</strong></div>
+<div class="info" id="note">图片仅在本机处理。调整显示阈值和掩膜透明度不会触发重新推理。</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const cn='飞机 自行车 鸟 船 瓶子 公交车 汽车 猫 椅子 牛 餐桌 狗 马 摩托车 人 盆栽 羊 沙发 火车 电视'.split(' ');
+const palette=['#2196F3','#EA5476','#A97BF4','#EC8A35','#248AB8','#18B984','#4777E7','#F05E65','#9682CE','#D68816','#DB548B','#3978DB','#4DA5D9','#F08D56','#1FC692','#C693E9','#90BB43','#DA697F','#6489D9','#D89131'];
+let mode=0,source=null,original=null,data=null,mask=null,busy=false,srcURL='',jsonURL='',serial=0;
+function error(s){$('error').hidden=!s;$('error').textContent=s}
+function dot(c){return '<i class="dot" style="background:'+palette[c]+'"></i>'}
+function reset(){
+data=null;mask=null;$('download').hidden=true;$('timing').textContent='';
+$('classes').innerHTML='<p class="faint">运行分析后显示图中出现的类别。</p>';
+$('legend').innerHTML='<p class="faint">背景保持透明。</p>';
+for(const id of ['count','mcount','nbox'])$(id).textContent='—';
+}
+async function load(file,name){
+if(busy||!file)return;const id=++serial;
+try{
+if(file.size>16777216)throw Error('图片超过 16 MB，请选择较小的图片。');
+let img=new Image(),url=URL.createObjectURL(file);img.src=url;
+try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw Error('无法读取图片，请选择 JPG、PNG、WebP 或 BMP。')}
+if(img.naturalWidth*img.naturalHeight>14000000){URL.revokeObjectURL(url);throw Error('图片超过 1400 万像素，请先缩小。')}
+if(id!==serial)return;URL.revokeObjectURL(srcURL);srcURL=url;source=file;original=img;reset();error('');
+$('empty').hidden=true;$('view').hidden=false;$('name').textContent=name;
+$('size').textContent=img.naturalWidth+' × '+img.naturalHeight;$('run').disabled=false;
+draw()
+}catch(e){error(e.message)}
+}
+function draw(){
+$('tv').textContent=(+$('th').value/100).toFixed(2);$('av').textContent=$('alpha').value+'%';
+if(!original)return;let v=$('view'),f=$('frame'),w=original.naturalWidth,h=original.naturalHeight;
+const factor=Math.min((f.clientWidth-18)/w,(f.clientHeight-18)/h),dpr=window.devicePixelRatio||1;
+v.style.width=Math.round(w*factor)+'px';v.style.height=Math.round(h*factor)+'px';v.width=Math.round(w*factor*dpr);v.height=Math.round(h*factor*dpr);
+const ctx=v.getContext('2d');ctx.scale(dpr,dpr);ctx.drawImage(original,0,0,w*factor,h*factor);
+if(!data)return;
+let boxes=data.boxes.filter(b=>b.confidence>=+$('th').value/100);$('nbox').textContent=boxes.length+' 个';
+if(mask&&(mode===0||mode===3)){ctx.globalAlpha=+$('alpha').value/100;ctx.imageSmoothingEnabled=false;ctx.drawImage(mask,0,0,w*factor,h*factor);ctx.globalAlpha=1}
+if(mode===1||mode===3)return;
+ctx.font='bold 13px Microsoft YaHei UI, sans-serif';ctx.lineWidth=2.3;
+for(let b of boxes.reverse()){
+let c=data.classes.indexOf(b.category),[x,y,r,d]=b.xyxy;x=(x-1)*factor;y=(y-1)*factor;r*=factor;d*=factor;
+ctx.strokeStyle=palette[c];ctx.strokeRect(x,y,r-x,d-y);
+let s=cn[c]+' '+(b.confidence*100).toFixed(1)+'%',tw=ctx.measureText(s).width+14;
+let tx=Math.max(0,Math.min(x,w*factor-tw)),ty=y<22?y:y-22;
+ctx.fillStyle='#13252A';ctx.fillRect(tx,ty,tw,22);ctx.fillStyle=palette[c];ctx.fillRect(tx,ty,4,22);ctx.fillStyle='white';ctx.fillText(s,tx+8,ty+16);
+}}
+async function render(r){
+let m=new Image();m.src='data:image/png;base64,'+r.mask;await m.decode();
+let layer=document.createElement('canvas');layer.width=r.width;layer.height=r.height;
+let ctx=layer.getContext('2d');ctx.drawImage(m,0,0);let rgba=ctx.getImageData(0,0,r.width,r.height),a=rgba.data,seen=new Set();
+let rgb=palette.map(s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16)));
+for(let i=0;i<a.length;i+=4){let k=a[i]-1;if(k<0){a[i+3]=0;continue}seen.add(k);a[i]=rgb[k][0];a[i+1]=rgb[k][1];a[i+2]=rgb[k][2]}
+ctx.putImageData(rgba,0,0);mask=layer;data=r;
+let ids=r.present.map((v,i)=>v?i:-1).filter(i=>i>=0).sort((a,b)=>r.probability[b]-r.probability[a]);
+$('classes').innerHTML=ids.map(i=>{let s=(r.probability[i]*100).toFixed(1)+'%';return '<div class="row">'+dot(i)+'<b>'+cn[i]+'</b><small>'+r.classes[i]+'</small><span class="sp"></span><span class="pct">'+s+'</span></div><div class="track"><div style="width:'+s+'"></div></div>'}).join('')||'<p class="faint">没有类别达到判定阈值。</p>';
+$('count').textContent=ids.length+' 类';$('mcount').textContent=seen.size+' 类';
+$('legend').innerHTML=[...seen].sort((a,b)=>a-b).map(i=>'<span class="key">'+dot(i)+cn[i]+'</span>').join('')||'<p class="faint">仅检测到背景。</p>';
+$('timing').textContent='单次推理 '+r.elapsed+' ms';$('dm').href=m.src;
+let {mask:unused,...rest}=r;URL.revokeObjectURL(jsonURL);jsonURL=URL.createObjectURL(new Blob([JSON.stringify(rest,null,2)],{type:'application/json'}));$('dj').href=jsonURL;$('download').hidden=false;
+draw()
+}
+$('run').onclick=async()=>{if(!source||busy)return;busy=true;error('');$('run').disabled=true;$('pick').disabled=true;$('run').textContent='分析中…';
+try{let res=await fetch('/predict',{method:'POST',headers:{'X-Local-Inference':'1'},body:source});
+if(!res.ok)throw Error('本次分析未完成，请检查图片格式或终端提示。');
+await render(await res.json())
+}catch(e){error(e.message)}finally{busy=false;$('pick').disabled=false;$('run').disabled=false;$('run').textContent='运行分析'}};
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{let f=e.target.files[0];if(f)load(f,f.name);e.target.value=''};
+$('frame').ondragover=e=>e.preventDefault();$('frame').ondrop=e=>{e.preventDefault();let f=e.dataTransfer.files[0];if(f)load(f,f.name)};
+let tabs=[...document.querySelectorAll('#modes button')];tabs.forEach((b,i)=>b.onclick=()=>{mode=i;tabs.forEach((t,j)=>t.classList.toggle('active',i===j));draw()});
+$('alpha').oninput=$('th').oninput=draw;new ResizeObserver(draw).observe($('frame'));
+fetch('/info').then(x=>x.json()).then(info=>{
+$('device').textContent='本机 '+info.device.toUpperCase()+' · '+info.side+' px';$('rule').textContent='统一判定阈值 '+info.threshold.toFixed(2);
+for(let sid of info.examples){
+let b=document.createElement('button'),img=new Image();img.src='/example/'+sid;b.append(img,document.createTextNode(sid));b.className='mono';
+b.onclick=async()=>{let resp=await fetch(img.src);if(resp.ok)load(await resp.blob(),sid+'.jpg')};
+$('samples').append(b);$('samples').hidden=false}
+}).catch(()=>error('无法连接本机模型，请检查预览服务。'))
+</script></body></html>

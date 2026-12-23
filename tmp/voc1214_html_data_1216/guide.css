@@ -1,0 +1,62 @@
+.matrix a{color:var(--green)}
+.matrix a span{color:#448779;font-size:.95em}
+.matrix a:hover{text-decoration:underline;text-underline-offset:3px}
+.guide{border-bottom:1px solid var(--rule)}
+.method-list{margin-top:24px}
+.method{display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:5%;border-top:1px solid var(--rule);padding:28px 0;align-items:start}
+.method:last-child{padding-bottom:0}
+.method h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.method h3 small{font-size:13px;margin:0;color:var(--green);font-weight:550;letter-spacing:.04em}
+.method:target h3:before{content:"";height:1em;width:4px;background:var(--green)}
+.method dl{display:grid;grid-template-columns:66px 1fr;gap:7px 14px;line-height:1.75;color:#294a55;margin:13px 0 2px;font-size:15px}
+.method dt{color:#4d6771;font-weight:600}
+.method dt:nth-of-type(3){color:#006556}
+.method details summary{display:inline-flex;font-size:13px;padding:8px 0 2px;gap:12px}
+.method details summary:after{width:6px;height:6px;border-width:0 1.4px 1.4px 0}
+.method details p{font-size:14px;margin-top:8px}
+.snippet{display:block;background:#0b303c;border-radius:8px;overflow:hidden;padding:15px 19px;margin-top:12px}
+.snippet b{font-size:13px;color:#8ce9d0}
+.snippet pre{margin:8px 0 0;overflow:auto;line-height:1.62;padding-bottom:5px}
+.snippet pre code{font:13px/1.6 Consolas,"Courier New",monospace;white-space:pre;color:#ecf4f3}
+.method-vis{margin-top:7px}
+.demo{background:#f1f6f5;border:1px solid #e4edeb;border-radius:9px;min-height:145px;padding:16px;display:grid;align-items:center;color:#284f57;font-size:13px;letter-spacing:0}
+.method-vis figcaption{font-size:13px;line-height:1.7;color:var(--dim);margin-top:7px}
+.pair{display:grid;grid-template-columns:1fr 18px 1fr;gap:7px;align-items:center;text-align:center}
+.pair>b{font:500 19px/1 var(--number);color:#008074;padding-bottom:20px}
+.pair>div{display:grid;grid-template-rows:1fr auto;align-items:center;height:100%;gap:6px;font-size:13px;line-height:1.4}
+.mini-image{position:relative}
+.mini-image img,.mosaic-mini img{display:block;width:100%;height:auto}
+.mini-image.padded{aspect-ratio:1;background:rgb(124,116,104);display:grid;align-items:center}
+.mini-image.flip-demo:after{content:"";border:1.5px solid #65ffce;position:absolute;inset:21.47% 29.8% 19.02% 16.2%}
+.flipped{transform:scaleX(-1)}
+.pixel>div{display:grid;grid-template-columns:24px 1fr 1fr;gap:12px;align-items:center;text-align:right;font-size:14px}
+.pixel div:first-child{border-bottom:1px solid var(--rule);font-size:13px;margin-bottom:3px;padding-bottom:3px}
+.pixel i{display:block;width:18px;height:18px;border-radius:3px}
+.pixel b{text-align:center}
+.pixel span{font-weight:600;color:var(--green)}
+.crop-parts>div{display:grid;grid-template-columns:1fr 36px 108px;gap:6px;font-size:13px;align-items:center;margin-block:8px}
+.crop-bar{width:100%;background:#c9d6d5;height:13px}
+.crop-bar i{display:block;margin-left:auto;background:#027969;height:100%}
+.crop-parts b{text-align:center}
+.crop-parts span{text-align:right;font-size:12px}
+.tiles,.steps{display:grid;gap:10px;text-align:center}
+.tiles{grid-template-columns:repeat(3,1fr);align-items:end}
+.tiles span{display:grid;place-items:center;aspect-ratio:1;background:#0d7368;color:white;border-radius:3px;margin:0 auto 6px}
+.tiles b{display:block;font-weight:600}
+.mosaic-mini{position:relative;width:min(100%,165px);margin:auto}
+.mosaic-mini:before,.mosaic-mini:after{content:"";position:absolute;top:0;bottom:0;left:51.7578%;border-left:2px dashed #ffdc51}
+.mosaic-mini:after{border-left:none;border-top:2px dashed #ffdc51;left:0;right:0;top:40.4297%}
+.steps div{display:grid;grid-template-columns:60px 1fr 42px;text-align:left;gap:8px;align-items:center}
+.steps i{height:9px;background:linear-gradient(to right,#087d70 var(--pct),#d7e6e3 var(--pct));border-radius:1px}
+.steps b{text-align:right}
+.print-diffs{display:block}
+.interactive .print-diffs{display:none}
+.contrast{display:none}
+.interactive .contrast{display:block}
+#matrix{scroll-margin-top:12px}
+.timeline i:nth-child(2):last-child{border-radius:0 3px 3px 0}
+@media(min-width:1040px){
+  .guide .method-list{margin-bottom:-10px}
+  .method h3{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
