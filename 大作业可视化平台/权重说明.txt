@@ -1,0 +1,15 @@
+权重文件说明
+========================================
+
+由于模型权重 VOC_ConvNeXtV2_Base.pth（约 360MB）超过 GitHub 单文件 100MB 的限制，
+本仓库未包含该文件。
+
+使用方法：
+1. 获取 VOC_ConvNeXtV2_Base.pth（向课程 / 项目作者索取，或从项目交付压缩包 VOC_1214.zip 中解压）。
+2. 放到本目录下：VOC_model/model/VOC_ConvNeXtV2_Base.pth
+3. 双击 双击启动.bat（Windows）或运行 bash start.sh（Linux）即可启动平台。
+
+其他文件说明：
+- index.html / server.py / 启动平台.ps1 / 双击启动.bat / start.sh / 使用说明.md —— 平台本体
+- VOC_model/src —— VOC 三任务模型源码
+- VOC_model/recipe、VOC_model/splits —— 模型配置与数据划分

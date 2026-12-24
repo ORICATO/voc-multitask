@@ -1,0 +1,65 @@
+{
+  "core": {
+    "seed": 142,
+    "epochs": 40,
+    "lr": 0.00065,
+    "backbone_lr": 3.5e-05,
+    "wd": 0.04,
+    "drop_path": 0.1,
+    "width": 128,
+    "ema": 0.992,
+    "weights": [
+      4.0,
+      0.45,
+      1.8
+    ],
+    "batch": 4,
+    "accum": 3,
+    "side": 576,
+    "sizes": [
+      448,
+      512,
+      512,
+      576
+    ],
+    "mosaic": 0.22,
+    "clean": 6,
+    "save_every": 5,
+    "extra": [],
+    "smoke": 0,
+    "kd": 1.0
+  },
+  "extra": {
+    "epoch": 30,
+    "name": "regions",
+    "seed": 879,
+    "batch": 6,
+    "side": 576,
+    "lr": 0.0008,
+    "epochs": 30
+  },
+  "epoch": 30,
+  "region_epoch": 30,
+  "soup": [],
+  "policy": "39681a994ea8b050bf671c2364def8b245a786f18cacd947c23c960099cf4a8e",
+  "code": {
+    "predict": "ae275aa1e0abbb8f1403977834d6ab54b0e03c4cf229f62489573eb27bc6915c",
+    "unified": "76be9a29ea1a368b6ca304b6ebb401342f023a9c7b069e7361b302df7fc2f21f",
+    "infer": "a64dc25a2021908c4949ea7e4db4ea057d5cfbb88f71d76299f2b8ab62045c00",
+    "backbone": "c9f4e05c52b63caa0880bc4904a26f6bfc33fc840599d82e77c4ac6e8e9c929d",
+    "network": "6aa82c0e01092e26c1720fc3534ac6c701151f7cd0bb222b3e8cd66a069a9971",
+    "dense": "70426b4324df1e826f7de10b0039981ddce0f3976c940b1289820ac5f24a33cf",
+    "regions": "14e4091a335c7a1a8030747f7b6c50543195a5888f0ae60e07accd24d4e60749",
+    "anchorfree": "46461e78ab6e7a05eac915da548a9a9966947aa2b9fc6be30ee4a2c47de0a04f",
+    "data": "acd9e78a5ce361b9ea89b5ca43fb410071a0f9fbaad53824302e412f00b44815",
+    "protocol": "4b65279dcd85b0071f663b761f9826d7468bb5083cda12ffb6444a8ab5766617",
+    "policy": "18cf5a0e98948384b6bcbf0f16d6f48fe0965e53696be3375e42a9e88f53158a",
+    "segment": "963c4ef4666e3ceb7d06238e7f40b950634b1c6bbe1f573d308b3c37513fbb42",
+    "exports": "a1262f2d8a4a1892bebd4215c9eedfd93e0e96bb869eb802edab7fcbcfdc5304",
+    "metrics": "ae233271ff31c20f10c4c1642bb0b39232b85fde5372b9b3386a3961fc937f99",
+    "evaluate": "210613527bb790458089af074f43847bbad89e493b5af7f3aa6340ad63a3df60",
+    "uncertainty": "57686f95db51c8362aaffd51cf3d44647794a0af2fd45f5c6c89700d208fd2bd",
+    "support": "5357c71d38da101daf121f8e313a4cfd8fe7ddbc5e465c89b80efa730f381192",
+    "ranker": "b8ee037d5f07379d73d945b34d4bd1a47a04c2fb3c9e1d5912278f0a2450f5b1"
+  }
+}
