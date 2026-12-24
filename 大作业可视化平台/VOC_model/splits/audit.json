@@ -1,0 +1,35 @@
+{
+  "train": "7de7fdd721e3ac745d858c78d9d4f37a072fc727c27ba93ecff4220099460d26",
+  "validation": "19954eacd9807295e46d80a4fb70857d20e3f57bc7d20e723e96e8fdd3fa4650",
+  "seed": 42,
+  "counts": [
+    1258,
+    315
+  ],
+  "overlap": 0,
+  "unique_train_rgb": 1258,
+  "boxes": 2620,
+  "fold_sha": "0584e8c758cd41e59690873bf7878e9d46e40740aaa4001d98d21a04ef0ed851",
+  "folds": [
+    {
+      "fit": 943,
+      "dev": 315,
+      "min_class": 12
+    },
+    {
+      "fit": 944,
+      "dev": 314,
+      "min_class": 11
+    },
+    {
+      "fit": 943,
+      "dev": 315,
+      "min_class": 12
+    },
+    {
+      "fit": 944,
+      "dev": 314,
+      "min_class": 11
+    }
+  ]
+}

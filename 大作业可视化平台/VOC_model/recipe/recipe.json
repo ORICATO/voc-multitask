@@ -1,0 +1,15 @@
+{
+  "move": 0.75,
+  "nms": 0.56,
+  "discount": 1.0,
+  "min_score": 0.002,
+  "threshold": 0.62,
+  "image_method": "balanced",
+  "box_method": "rank",
+  "bias": -0.6,
+  "mask": 4.5,
+  "penalty": 8.0,
+  "refine": 0.45,
+  "blend": 0.2,
+  "side": 576
+}

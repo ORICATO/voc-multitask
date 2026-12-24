@@ -1,0 +1,42 @@
+{
+  "file": "convnextv2_base_22k_224_ema.pt",
+  "url": "https://dl.fbaipublicfiles.com/convnext/convnextv2/im22k/convnextv2_base_22k_224_ema.pt",
+  "sha256": "dd7a88d111c8af2295cb744f5bba888eca26759984b1cac81804ef876807ce17",
+  "timm": "1.0.16",
+  "arch": "convnextv2_base.fcmae_ft_in22k_in1k",
+  "backbone_tensors": 376,
+  "parameters": 87690752,
+  "strict": true,
+  "discarded": [
+    "head.norm",
+    "head.fc"
+  ],
+  "reference_sha256": "3b04d2fd7f5268b706210542bd6b6833ad75d6a5e4612a1ae34e8414dbd50b81",
+  "reference_equal_tensors": 376,
+  "stages": [
+    [
+      1,
+      128,
+      128,
+      128
+    ],
+    [
+      1,
+      256,
+      64,
+      64
+    ],
+    [
+      1,
+      512,
+      32,
+      32
+    ],
+    [
+      1,
+      1024,
+      16,
+      16
+    ]
+  ]
+}
